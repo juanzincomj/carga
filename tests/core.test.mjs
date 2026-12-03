@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {hashPassword,verifyPassword,digest} from '../lib/auth.mjs';import {key,date,workout,record,compare,interpretAI,id,num} from '../lib/core.mjs';
+test('senha correta e incorreta',()=>{const h=hashPassword('CargaDemo123!');assert.ok(verifyPassword('CargaDemo123!',h));assert.ok(!verifyPassword('errada',h));assert.notEqual(h,hashPassword('CargaDemo123!'))});
+test('hash de sessão',()=>{assert.equal(digest('teste').length,64);assert.notEqual(digest('teste'),digest('outro'))});
+test('normaliza nome sem fundir variações',()=>{assert.equal(key('  Supíno   RETO '),'supino reto');assert.notEqual(key('Supino reto'),key('Supino inclinado'))});
+test('valida ficha',()=>{assert.equal(workout({nome:'A',exercicios:[{nome:'Supino',series:'3',repeticoes:12}]}).exercicios[0].series,3);assert.throws(()=>workout({nome:'A',exercicios:[]}))});
+test('séries independentes',()=>{const r=record({exercicio:'Supino',data_treino:'2026-12-02',series:[{carga:30,repeticoes:12},{carga:35,repeticoes:10}]});assert.deepEqual(r.series,[{carga:30,repeticoes:12},{carga:35,repeticoes:10}])});
+test('rejeita números vazios, negativos e inválidos',()=>{for(const v of ['',null,-1,Infinity,true])assert.throws(()=>num(v,0,2000));assert.throws(()=>num(2.5,1,20,true))});
+test('datas e ids válidos',()=>{assert.equal(date('2026-12-02'),'2026-12-02');assert.throws(()=>date('2026-02-30'));assert.throws(()=>id('1 OR 1=1'))});
+test('comparação 35 → 40',()=>{const c=compare(40,{carga:'35',repeticoes:12,data_treino:'2026-11-24'});assert.equal(c.diferenca,5);assert.equal(c.percentual,14.3);assert.equal(c.repeticoesAnteriores,12)});
+test('comparação sem histórico e carga zero',()=>{assert.equal(compare(40,null).anterior,null);assert.equal(compare(40,{carga:0,repeticoes:12}).percentual,null)});
+test('IA preserva repetições desconhecidas',()=>{const r=interpretAI({acao:'comparacao',mensagem:'Ok',exercicio:'Supino',carga:40});assert.equal(r.repeticoes,null);assert.equal(r.quantidade,null)});
+test('IA rejeita estrutura inválida',()=>{assert.throws(()=>interpretAI({acao:'excluir',mensagem:'x'}));assert.throws(()=>interpretAI({acao:'treino',mensagem:'x',treino:{nome:'X',exercicios:[]}}))});
+test('IA valida alternativas de substituição',()=>{const a=interpretAI({acao:'substituicao',mensagem:'Sugestão',exercicio:'Supino',alternativas:[{nome:'Flexão',motivo:'Grupo muscular semelhante'}]});assert.equal(a.alternativas.length,1);assert.throws(()=>interpretAI({acao:'substituicao',mensagem:'x',exercicio:'Supino',alternativas:[]}))});
