@@ -3,7 +3,7 @@
 *Cada quilo conta.*
 
 **Projeto:** Carga. — Gerenciador inteligente de treinos  
-**Autor:** [Preencher nome completo]  
+**Autor:** [SEU NOME COMPLETO]  
 **Desenvolvimento:** Individual  
 **GitHub:** https://github.com/juanzincomj/carga  
 **Vercel:** https://carga-gamma.vercel.app  
@@ -144,8 +144,8 @@ Resultados obtidos para o supino reto com barra:
 
 | Data | Maior carga | Volume total | Séries |
 |---|---:|---:|---:|
-| 25/11/2026 | 35 kg | 1.260 kg | 3 |
-| 02/12/2026 | 40 kg | 480 kg | 1 |
+| 25/11/2026 | 35 kg | 1.260 kg × reps | 3 |
+| 02/12/2026 | 40 kg | 480 kg × reps | 1 |
 
 A consulta demonstrou a utilização das funções MAX, SUM e COUNT, além de agrupamento, filtragem e ordenação.
 
@@ -187,7 +187,7 @@ Antes da criação do índice, o PostgreSQL utilizava uma varredura sequencial s
 
 Após a criação, o planejador passou a utilizar o índice composto, eliminando a necessidade de uma operação de ordenação separada.
 
-O resultado demonstra uma mudança favorável na estrutura do plano de execução. Entretanto, não foram realizadas medições de ganho de tempo com EXPLAIN ANALYZE nem testes com grandes volumes de dados.
+O resultado demonstra uma mudança na estrutura do plano de execução. A comparação original ocorreu antes da inserção dos registros, com a tabela vazia. Foi utilizado EXPLAIN, e não EXPLAIN ANALYZE: não houve medição de tempo de execução nem comprovação de ganho de desempenho em uma tabela populada.
 
 ## 8. Inteligência artificial
 
@@ -203,7 +203,7 @@ A IA interpreta solicitações em linguagem natural e auxilia nas seguintes ativ
 
 Durante os testes, foi solicitada a criação de um treino de peito e tríceps com quatro exercícios e três séries de 10 a 12 repetições.
 
-O assistente gerou uma ficha correspondente aos critérios informados, que posteriormente foi revisada e armazenada no banco.
+No teste inicial, o assistente gerou uma ficha correspondente aos critérios informados, posteriormente revisada e armazenada como Treino A. As capturas atualizadas da E5 mostram uma nova sugestão intitulada Peito e Tríceps, com quatro exercícios de 3 × 12, disponível para revisão; não é necessário salvar outra ficha para demonstrar a integração.
 
 Também foi testada, em produção, a sugestão de substituição do supino reto com barra. A IA apresentou alternativas e explicou suas diferenças.
 
@@ -213,7 +213,7 @@ As comparações numéricas de desempenho são realizadas pelo sistema com base 
 
 A inteligência artificial pode apresentar respostas imprecisas ou incompatíveis com a estrutura esperada pela aplicação.
 
-Durante os testes, foi identificada uma dificuldade na interpretação de mensagens contendo várias séries com cargas e repetições diferentes.
+Durante os testes, foi identificada uma dificuldade na interpretação de mensagens contendo várias séries com cargas e repetições diferentes. O formato atual da resposta de registro da IA utiliza uma carga, uma quantidade de séries e uma repetição por série; o formulário manual suporta valores independentes por série.
 
 Como alternativa, o usuário pode registrar as séries manualmente.
 
@@ -245,7 +245,7 @@ Foram executados testes unitários e verificações funcionais durante o desenvo
 |---|---|
 | Testes unitários | 12 aprovados |
 | Falhas nos testes unitários | 0 |
-| npm audit | 0 vulnerabilidades detectadas |
+| npm audit | 0 vulnerabilidades na execução inicial informada |
 | Build de produção | Concluído |
 | Cadastro e autenticação | Funcionando |
 | Criação de fichas | Funcionando |
@@ -259,6 +259,8 @@ Foram executados testes unitários e verificações funcionais durante o desenvo
 | Responsividade | Verificada em 400 × 642 pixels |
 | Tratamento de erro de login | Validado |
 | Deploy na Vercel | Concluído |
+
+Após o redesign, `npm run build` compilou com sucesso e gerou 4/4 páginas; `npm test` retornou 12 aprovações e zero falhas. A revisão do ZIP também repetiu os 12 testes com sucesso. Esses testes não substituem a validação integrada em produção. A verificação completa por teclado, o isolamento entre duas contas e alguns cenários de edição/exclusão não têm comprovação registrada. Há ainda um indicador de erro no console durante a captura mobile cuja origem não foi diagnosticada.
 
 Os testes unitários abrangem autenticação, validação de fichas, séries independentes, validação de números, datas, identificadores, comparações de cargas e interpretação das estruturas retornadas pela IA.
 
@@ -276,7 +278,7 @@ Arquivos: [E1_GitHub](../evidencias/E1_GitHub/)
 
 Cadastro de uma ficha pela interface, verificação dos dados armazenados no PostgreSQL e recuperação da ficha cadastrada.
 
-O cadastro utiliza uma requisição POST ao backend, responsável pela persistência na tabela treinos e pela associação dos exercícios.
+O cadastro utiliza uma requisição `POST /api/treinos` ao backend, responsável pela persistência na tabela treinos e pela associação dos exercícios.
 
 Arquivos: [E2_Persistencia](../evidencias/E2_Persistencia/)
 
@@ -300,7 +302,7 @@ Arquivos: [E5_IA](../evidencias/E5_IA/)
 
 ### E6 — Produção e qualidade
 
-Comprovação da publicação na Vercel, recuperação dos dados persistidos, responsividade e tratamento de erros de autenticação.
+Comprovação da publicação na Vercel, recuperação dos dados persistidos, responsividade e tratamento de erros de autenticação. A captura E6_01 registra a URL na versão anterior; a captura complementar E6_04 registra o dashboard reformulado, sem a barra de endereço. As capturas E6_02 e E6_03 mostram o novo visual.
 
 Arquivos: [E6_Vercel](../evidencias/E6_Vercel/)
 
@@ -312,7 +314,9 @@ O Git foi utilizado para controle de versão e o GitHub para armazenamento do c�
 
 O primeiro commit foi registrado com o identificador 767ee25 e a mensagem “feat: implementacao inicial do sistema Carga”.
 
-Por se tratar de desenvolvimento individual, não houve divisão de atividades nem commits de outros integrantes, constituindo uma ressalva em relação ao requisito de colaboração previsto no edital.
+O redesign foi registrado no commit `64b3b4a`, na branch `redesign`, e integrado à `main`. O commit `3feb056` reúne a atualização de documentação E6; o ZIP revisado corresponde ao commit `380a1b193d2229439acdec8d3bc252a3412bcf6f`.
+
+Por se tratar de desenvolvimento individual, não houve divisão de atividades nem commits de outros integrantes, constituindo uma ressalva em relação ao requisito de colaboração previsto no edital. A autorização para entrega e defesa individual deve ser confirmada com os docentes.
 
 ## 13. Publicação
 

@@ -18,3 +18,5 @@ O índice foi criado para facilitar a recuperação dos registros mais recentes 
 
 **O que o resultado comprova:**
 O PostgreSQL passou a utilizar Index Scan no lugar de Seq Scan, eliminando a necessidade da operação Sort separada. Isso demonstra que o índice foi utilizado pelo planejador e otimizou a estrutura do plano de execução. Não foram realizadas medições específicas de ganho de tempo.
+
+**Limitação do teste:** a comparação original foi realizada antes de inserir os registros, com a tabela `registros` vazia. O EXPLAIN mostra o plano estimado, não o tempo real. O resultado não garante que o índice seja escolhido com qualquer volume de dados, nem demonstra ganho de velocidade. Um teste adicional com dados fictícios em volume maior e EXPLAIN ANALYZE seria necessário para medir desempenho.

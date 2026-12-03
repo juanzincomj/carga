@@ -6,6 +6,10 @@ O Carga. é uma aplicação de gerenciamento de treinos de musculação, desenvo
 
 Seu objetivo é facilitar a organização de fichas de treino e o acompanhamento do desempenho individual, utilizando inteligência artificial como ferramenta auxiliar.
 
+**Autor:** RONALD JUAN DE OLIVEIRA PEREIRA (GitHub: `juanzincomj`).
+
+**Público-alvo:** praticantes de musculação que desejam organizar fichas e acompanhar suas cargas.
+
 ## Acesse a aplicação
 
 - **Aplicação:** https://carga-gamma.vercel.app
@@ -64,6 +68,24 @@ Interface React → API Next.js → PostgreSQL/Neon → Resposta ao usuário.
 
 Nas funcionalidades de inteligência artificial, o backend realiza a comunicação com a API do Gemini, valida a resposta e apresenta as sugestões na interface.
 
+### Rotas principais da API
+
+| Método e rota | Finalidade |
+|---|---|
+| POST `/api/auth/register` | Cadastro |
+| POST `/api/auth/login` | Autenticação |
+| POST `/api/auth/logout` | Encerramento da sessão |
+| GET `/api/me` | Identificação do usuário autenticado |
+| GET `/api/snapshot` | Fichas, exercícios, registros recentes e resumo |
+| POST `/api/treinos` | Criação de ficha |
+| PATCH / DELETE `/api/treinos/:id` | Edição ou exclusão de ficha |
+| POST `/api/registros` | Cadastro de séries |
+| DELETE `/api/registros/:id` | Exclusão de uma série |
+| GET `/api/evolucao/:id` | Histórico diário e recorde do exercício |
+| POST `/api/assistente` | Interpretação de pedido pela IA e consultas de histórico |
+
+O cadastro e o login são públicos; as operações sobre dados de treino exigem sessão válida. A implementação está em `app/api/[...route]/route.js`.
+
 ## Banco de dados
 
 O sistema utiliza seis tabelas relacionais:
@@ -81,7 +103,7 @@ A estrutura possui seis chaves estrangeiras, incluindo três compostas, além de
 
 Foram implementadas consultas JOIN, consultas com agregação e um índice composto para facilitar a recuperação dos registros mais recentes de cada exercício.
 
-O teste com EXPLAIN demonstrou a substituição de Seq Scan e Sort por Index Scan após a criação do índice, sem medição específica de ganho de tempo.
+O teste com EXPLAIN demonstrou a substituição de Seq Scan e Sort por Index Scan após a criação do índice, sem medição específica de ganho de tempo. A comparação original foi feita com a tabela de registros vazia; portanto, não demonstra aceleração em uma base populada.
 
 ## Estrutura do projeto
 
@@ -144,6 +166,12 @@ Acesse http://localhost:3000.
 
 7. Para utilizar o índice adicional, execute seu comando CREATE INDEX disponível em `sql/consultas.sql`. Para reproduzir a evidência de otimização, execute os blocos EXPLAIN antes e depois separadamente.
 
+### Dados fictícios e demonstração
+
+Para testar, crie uma conta com endereço reservado, por exemplo `aluno@example.invalid`, e uma senha nova e privada. O script `sql/dados_ficticios.sql` é opcional: contém uma conta de demonstração com senha conhecida e deve ser usado **somente em banco isolado de teste**, nunca no banco público de produção. Os scripts `sql/schema.sql` e `sql/consultas.sql` permitem reproduzir a estrutura e as consultas. Execute os blocos de EXPLAIN separadamente antes e depois do índice.
+
+Fluxo sugerido: cadastrar uma ficha, registrar séries, recarregar a página, consultar evolução e solicitar um treino à IA. Se a IA estiver indisponível, use o formulário manual. Consulte [validação](docs/VALIDACAO.md) e [testes](docs/TESTES.txt).
+
 ## Testes
 
 Para executar os testes unitários:
@@ -170,7 +198,7 @@ npm run build
 |---|---|
 | Testes unitários | 12 aprovados |
 | Falhas | 0 |
-| Vulnerabilidades detectadas pelo npm audit | 0 |
+| npm audit | 0 vulnerabilidades na execução inicial informada |
 | Build de produção | Concluído |
 | Persistência no banco | Validada |
 | Consultas SQL | Validadas |
@@ -219,7 +247,7 @@ O Carga. não substitui a orientação de profissionais de educação física ou
 
 ## Desenvolvimento
 
-Projeto desenvolvido individualmente, com auxílio de inteligência artificial na implementação e documentação.
+Projeto desenvolvido individualmente, com auxílio de inteligência artificial na implementação e documentação. O dashboard foi reformulado em uma branch `redesign` e integrado à `main` após compilação e testes unitários. A autorização para entrega individual depende dos docentes.
 
 Não houve divisão de tarefas ou commits de outros integrantes, constituindo uma ressalva em relação ao requisito de colaboração do edital.
 
