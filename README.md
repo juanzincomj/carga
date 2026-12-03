@@ -1,35 +1,226 @@
 # Carga. — Cada quilo conta.
 
-Organizador de fichas de musculação e histórico de séries. O objetivo é permitir que praticantes registrem suas cargas e acompanhem a evolução sem depender de anotações dispersas. A IA facilita a criação/adaptação de fichas, a substituição de exercícios e a interpretação de registros em linguagem natural. Nenhuma sugestão é gravada sem revisão e confirmação.
+**Organize seus treinos. Registre suas cargas. Acompanhe sua evolução.**
 
-## Equipe
-Preencher os três nomes e contribuições reais antes da entrega. Não atribuir commits ou tarefas fictícias.
+O Carga. é uma aplicação de gerenciamento de treinos de musculação, desenvolvida como projeto integrador das disciplinas de Desenvolvimento Web para IA e Banco de Dados.
 
-## Stack
-React/Next.js (Route Handlers), Node.js, PostgreSQL/Neon, Gemini (API compatível com chat completions), GitHub e Vercel. Interface escura com verde-esmeralda. Não inclui pagamentos, alimentação, rede social ou prescrição clínica.
+Seu objetivo é facilitar a organização de fichas de treino e o acompanhamento do desempenho individual, utilizando inteligência artificial como ferramenta auxiliar.
 
-## Instalação (Windows / PowerShell)
-1. Extraia o ZIP e abra a pasta `carga` no VS Code (a que contém `package.json`).
-2. Execute `npm install` e `npm audit`; confira os resultados reais. `npm test` roda os testes unitários.
-3. Crie um **novo banco** chamado `carga` no Neon, separado do Entenda. Se necessário, selecione outro projeto/branch. No SQL Editor, confirme o banco correto e execute somente `sql/schema.sql`. Não execute o índice agora.
-4. Execute `Copy-Item .env.example .env.local`. Preencha DATABASE_URL com a conexão do banco Carga e AI_API_KEY com a chave Gemini já usada no Entenda. Mantenha AI_BASE_URL e AI_MODEL iguais aos valores que funcionaram na sua configuração anterior (o exemplo usa gemini-3.5-flash-lite; disponibilidade e cota variam). Nunca compartilhe valores privados.
-5. Execute opcionalmente `sql/dados_ficticios.sql` no SQL Editor, no banco Carga. Conta de demonstração: `demo@example.invalid` / `CargaDemo123!`. **Não publique a conta de senha conhecida**: em produção, cadastre uma conta fictícia pela própria interface com senha nova e privada; use o seed apenas em banco/ambiente de demonstração controlado. Se o mesmo banco de desenvolvimento for usado no deploy, remova antes a conta demo (`DELETE FROM usuarios WHERE email='demo@example.invalid';`), o que também remove seus dados em cascata. Nesse caso, crie e use uma outra conta fictícia desde o início para as evidências que devem persistir em produção.
-6. Execute `npm run dev`, abra http://localhost:3000. Se o projeto Entenda estiver rodando, encerre-o antes ou acesse a porta indicada pelo terminal.
-7. Execute `npm run build` após parar o servidor dev. O resultado de build deve ser verificado no seu computador.
+## Acesse a aplicação
 
-## Fluxo principal
-Cadastre uma conta fictícia. Em Treinos, crie uma ficha (ex. Peito A) com Supino reto, 3 séries de 12. Salve e recarregue. Em Registros, registre cargas distintas por série, por exemplo 35 kg x 12. Em Evolução, selecione Supino reto. No assistente, escreva “Peguei 40 kg no supino reto, 12 repetições.” O modelo interpreta o pedido, o backend busca a última série com aquele exercício e calcula a diferença. Revise antes de salvar. Em seguida, solicite “Quero substituir o supino reto por um exercício semelhante” e revise a ficha escolhida. Para cadastro de peso por lado vs total, use sempre a mesma convenção; nomes distinguem variações. O gráfico mostra a maior carga por dia, não uma estimativa de força.
+- **Aplicação:** https://carga-gamma.vercel.app
+- **Repositório:** https://github.com/juanzincomj/carga
+- **Relatório técnico:** [Acessar relatório](docs/RELATORIO.md)
 
-## Arquitetura e segurança
-Browser React -> fetch /api -> Route Handler autenticado -> PostgreSQL via consultas parametrizadas ou provedor IA no servidor. Senhas com scrypt e sal aleatório, sessões opacas com hash no banco, cookies HttpOnly/SameSite e Secure em produção. As consultas são restritas ao usuário; FKs compostas evitam referências cruzadas. Formulários validados também no servidor. Operações destrutivas protegidas pela sessão e confirmação. As variáveis privadas não entram no Git. Sem rate limiting distribuído ou recuperação de senha: projeto acadêmico, não serviço de produção comercial.
+## Funcionalidades
 
-IA: recebe somente o pedido e contexto de nomes/fichas do usuário, não senha, e-mail ou token. Interpreta intenção, sugere alternativas/treinos e devolve JSON validado. Histórico e comparação são calculados pela API do sistema, não pelo modelo. A comparação usa a última série até a data local informada, e exibe as repetições; se a carga anterior for zero não calcula percentual. Registros inexistentes não geram comparações fictícias. O assistente pode errar, não é orientação médica/física profissional. Registros manuais funcionam sem IA. O modelo não mantém conversa entre solicitações; informe exercício e contexto em cada pedido. Histórico recente mostra até 300 séries; gráfico até 30 datas registradas, com tabela completa do exercício. Dados em kg com convenção de medida consistente.
+- Cadastro e autenticação de usuários.
+- Criação, edição e exclusão de fichas de treino.
+- Cadastro e organização de exercícios.
+- Registro individual de séries, cargas e repetições.
+- Histórico de desempenho.
+- Gráficos de evolução de cargas.
+- Assistente inteligente integrado ao Google Gemini.
+- Sugestões de substituição e adaptação de exercícios.
+- Comparação de desempenho com registros anteriores.
+- Interface responsiva com identidade visual escura e verde.
 
-## SQL / evidências
-- `sql/schema.sql`: seis tabelas; PK/FK, CHECK e UNIQUE. Não inclui índice adicional.
-- `sql/dados_ficticios.sql`: seed opcional, exclusivamente fictício.
-- `sql/consultas.sql`: JOIN, agregação e índice com EXPLAIN antes/depois. Substitua e-mail e IDs pelos dados fictícios usados. Não execute o arquivo inteiro antes do print inicial.
-- `docs/diagrama-banco.png`: diagrama relacional. `docs/RELATORIO.md`: relatório-base a completar. `docs/VALIDACAO.md`: roteiro de testes reais. `evidencias/`: organização das seis categorias exigidas.
+## Inteligência artificial
 
-## Publicação
-Crie um repositório GitHub único, com commits reais dos três integrantes e acesso aos docentes. Verifique `git status` antes de adicionar arquivos; `.env.local`, `.next` e `node_modules` não devem aparecer. Importe no Vercel, configure DATABASE_URL, AI_API_KEY, AI_BASE_URL e AI_MODEL em Environment Variables, faça deploy e valide no link público. Use apenas dados fictícios. Não há publicação feita por este ZIP. Complete os links, evidências reais e apresentação de 8–10 minutos.
+O assistente utiliza a API do Google Gemini para interpretar solicitações em linguagem natural.
+
+Exemplos de utilização:
+
+- "Quero um treino de peito e tríceps de 45 minutos."
+- "Peguei 40 kg no supino reto. Quanto evoluí?"
+- "Estou fazendo muito supino reto. Quero outro exercício com foco semelhante."
+- "Quero adaptar meu treino para utilizar apenas halteres."
+- "Fiz três séries de 12 repetições com 35 kg."
+
+As comparações numéricas são calculadas pelo backend com base no histórico armazenado no PostgreSQL.
+
+As sugestões da IA precisam ser revisadas e confirmadas pelo usuário antes de serem salvas.
+
+As funcionalidades essenciais continuam disponíveis sem a utilização da inteligência artificial.
+
+## Tecnologias utilizadas
+
+| Tecnologia | Finalidade |
+|---|---|
+| React | Interface |
+| Next.js | Frontend e backend |
+| JavaScript | Lógica da aplicação |
+| CSS | Estilização e responsividade |
+| Node.js | Ambiente de execução |
+| PostgreSQL | Banco de dados |
+| Neon | Hospedagem do banco |
+| Google Gemini | Inteligência artificial |
+| Git e GitHub | Versionamento |
+| Vercel | Hospedagem da aplicação |
+
+## Arquitetura
+
+Interface React → API Next.js → PostgreSQL/Neon → Resposta ao usuário.
+
+Nas funcionalidades de inteligência artificial, o backend realiza a comunicação com a API do Gemini, valida a resposta e apresenta as sugestões na interface.
+
+## Banco de dados
+
+O sistema utiliza seis tabelas relacionais:
+
+- `usuarios`
+- `sessoes`
+- `exercicios`
+- `treinos`
+- `treino_exercicios`
+- `registros`
+
+A estrutura possui seis chaves estrangeiras, incluindo três compostas, além de restrições de integridade.
+
+![Diagrama relacional](docs/diagrama-banco.png)
+
+Foram implementadas consultas JOIN, consultas com agregação e um índice composto para facilitar a recuperação dos registros mais recentes de cada exercício.
+
+O teste com EXPLAIN demonstrou a substituição de Seq Scan e Sort por Index Scan após a criação do índice, sem medição específica de ganho de tempo.
+
+## Estrutura do projeto
+
+- `app/` — Interface e rotas da API.
+- `lib/` — Autenticação, validações e integração com IA.
+- `sql/` — Scripts do banco e consultas.
+- `tests/` — Testes unitários.
+- `docs/` — Documentação técnica.
+- `evidencias/` — Comprovações do funcionamento.
+
+## Instalação local
+
+### Pré-requisitos
+
+- Node.js e npm.
+- Banco PostgreSQL no Neon.
+- Chave de API do Google Gemini.
+
+### Configuração
+
+1. Clone o repositório:
+
+```bash
+git clone https://github.com/juanzincomj/carga.git
+cd carga
+```
+
+2. Instale as dependências:
+
+```bash
+npm install
+```
+
+3. Crie um banco de dados no Neon e execute o arquivo `sql/schema.sql` no SQL Editor.
+
+4. Crie o arquivo de variáveis de ambiente:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+5. Configure as variáveis:
+
+```env
+DATABASE_URL=
+AI_API_KEY=
+AI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+AI_MODEL=gemini-3.5-flash-lite
+```
+
+Utilize suas próprias credenciais e um modelo disponível na sua conta. Nunca compartilhe ou versione o arquivo `.env.local`.
+
+6. Inicie a aplicação:
+
+```bash
+npm run dev
+```
+
+Acesse http://localhost:3000.
+
+7. Para utilizar o índice adicional, execute seu comando CREATE INDEX disponível em `sql/consultas.sql`. Para reproduzir a evidência de otimização, execute os blocos EXPLAIN antes e depois separadamente.
+
+## Testes
+
+Para executar os testes unitários:
+
+```bash
+npm test
+```
+
+Para verificar vulnerabilidades nas dependências:
+
+```bash
+npm audit
+```
+
+Para gerar o build de produção:
+
+```bash
+npm run build
+```
+
+### Resultados obtidos
+
+| Verificação | Resultado |
+|---|---|
+| Testes unitários | 12 aprovados |
+| Falhas | 0 |
+| Vulnerabilidades detectadas pelo npm audit | 0 |
+| Build de produção | Concluído |
+| Persistência no banco | Validada |
+| Consultas SQL | Validadas |
+| Índice e EXPLAIN | Validados |
+| Integração com IA | Validada |
+| Responsividade | Validada em 400 × 642 pixels |
+| Tratamento de erro de login | Validado |
+| Publicação na Vercel | Concluída |
+| IA em produção | Validada |
+
+## Segurança
+
+- Senhas protegidas por hash com scrypt e sal aleatório.
+- Sessões autenticadas e cookies HttpOnly.
+- Cookies Secure em produção.
+- Consultas SQL parametrizadas.
+- Validação de entradas no backend.
+- Controle de acesso aos dados individuais.
+- Credenciais protegidas por variáveis de ambiente.
+- Operações destrutivas protegidas por autenticação e confirmação.
+
+A aplicação possui finalidade acadêmica. Não inclui recuperação de senha ou limitação distribuída de requisições. Utilize dados fictícios nos testes.
+
+## Evidências do projeto
+
+| Evidência | Documentação |
+|---|---|
+| E1 — GitHub e versionamento individual | [Acessar](evidencias/E1_GitHub/) |
+| E2 — Persistência | [Acessar](evidencias/E2_Persistencia/) |
+| E3 — Integridade e SQL | [Acessar](evidencias/E3_Integridade_SQL/) |
+| E4 — Índice e EXPLAIN | [Acessar](evidencias/E4_Indice_EXPLAIN/) |
+| E5 — Inteligência artificial | [Acessar](evidencias/E5_IA/) |
+| E6 — Produção e qualidade | [Acessar](evidencias/E6_Vercel/) |
+
+## Limitações e melhorias futuras
+
+Durante os testes, foi identificada uma dificuldade na interpretação de solicitações contendo várias séries com cargas e repetições diferentes em uma única mensagem.
+
+O registro manual permanece disponível como alternativa.
+
+A inteligência artificial pode apresentar imprecisões e está sujeita aos limites de utilização da API.
+
+O assistente não mantém uma conversa contínua entre solicitações. O usuário deve informar o exercício e o contexto necessário em cada mensagem.
+
+O Carga. não substitui a orientação de profissionais de educação física ou saúde.
+
+## Desenvolvimento
+
+Projeto desenvolvido individualmente, com auxílio de inteligência artificial na implementação e documentação.
+
+Não houve divisão de tarefas ou commits de outros integrantes, constituindo uma ressalva em relação ao requisito de colaboração do edital.
+
+**Carga. — Cada quilo conta.**

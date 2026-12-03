@@ -1,40 +1,337 @@
 # Relatório técnico — Carga.
 
-**Integrantes:** [preencher nomes reais]  
-**GitHub:** [link real]  
-**Vercel:** [link real]  
-**Data de entrega:** 04/12/2026.
+*Cada quilo conta.*
+
+**Projeto:** Carga. — Gerenciador inteligente de treinos  
+**Autor:** [Preencher nome completo]  
+**Desenvolvimento:** Individual  
+**GitHub:** https://github.com/juanzincomj/carga  
+**Vercel:** https://carga-gamma.vercel.app  
+**Data de entrega:** 04/12/2026
 
 ## 1. Problema, objetivo e escopo
-Praticantes de musculação precisam organizar fichas e registrar cargas sem depender de anotações dispersas. Carga. oferece cadastro de fichas, registros por série, evolução e um assistente contextual. A IA facilita criação, adaptação e comparação; o sistema permanece utilizável sem ela.
 
-## 2. Arquitetura
-React/Next.js → API Route Handler → PostgreSQL/Neon → resposta. O backend valida entradas, autentica usuários, usa SQL parametrizado e protege os segredos. Na IA, envia pedido e contexto de fichas/exercícios, interpreta o JSON e consulta o histórico no servidor. Sugestões só são persistidas após revisão e confirmação no formulário.
+Praticantes de musculação frequentemente utilizam anotações dispersas para organizar seus treinos e acompanhar a evolução das cargas, dificultando a consulta ao histórico de desempenho.
 
-## 3. Modelo relacional
-![Diagrama](diagrama-banco.png)
-Usuários possuem sessões, fichas e exercícios. Uma ficha possui itens com séries e repetições planejadas; o exercício é reutilizado nos registros efetivamente executados. Chaves compostas asseguram consistência do proprietário. A exclusão de ficha não apaga o histórico de exercícios. Ver `sql/schema.sql`.
+O Carga. foi desenvolvido com o objetivo de centralizar essas informações em uma aplicação simples, intuitiva e responsiva.
 
-## 4. Consultas e índice
-JOIN: relaciona fichas, seus itens e exercícios. Agregação: calcula maior carga e volume (kg × repetições) por exercício e dia. Índice `idx_registros_usuario_exercicio_data` tem prefixo usuário/exercício e ordem data/id descendente para a última série. Execute `sql/consultas.sql` por blocos. **Inserir aqui os planos EXPLAIN reais antes/depois e explicar a mudança ou ausência dela.**
+O sistema permite criar fichas de treino, cadastrar exercícios, registrar séries, cargas e repetições, consultar o histórico e acompanhar a evolução individual.
 
-## 5. IA e limitações
-A IA interpreta linguagem natural e propõe alternativas; o backend faz comparações numéricas com dados persistidos. Cargas e repetições devem ser comparadas com contexto e convenção de peso consistente. O modelo pode errar; a cota pode acabar. A aplicação não substitui profissional de educação física ou saúde. Apenas dados fictícios.
+A inteligência artificial auxilia na criação e adaptação de treinos, na substituição de exercícios e na interpretação de registros em linguagem natural. As funcionalidades essenciais permanecem disponíveis independentemente da IA.
 
-## 6. Evidências obrigatórias
-Completar com capturas REAIS, legíveis, legenda, o que foi feito, como foi feito, o que comprova. Não reutilizar capturas do Entenda.
+## 2. Tecnologias utilizadas
 
-| ID | Captura exigida | Explicação a complementar após teste |
+| Tecnologia | Finalidade |
+|---|---|
+| React | Desenvolvimento da interface |
+| Next.js | Estrutura da aplicação e backend |
+| JavaScript | Lógica de programação |
+| CSS | Estilização e responsividade |
+| PostgreSQL | Banco de dados relacional |
+| Neon | Hospedagem do banco de dados |
+| Google Gemini | Inteligência artificial |
+| Git | Controle de versão |
+| GitHub | Armazenamento do código-fonte |
+| Vercel | Hospedagem da aplicação |
+| Node.js | Ambiente de execução |
+
+## 3. Arquitetura da aplicação
+
+A aplicação utiliza uma arquitetura integrada entre frontend, backend, banco de dados e inteligência artificial.
+
+O fluxo principal funciona da seguinte maneira:
+
+1. O usuário realiza uma ação na interface React.
+2. A interface envia uma requisição ao backend.
+3. O servidor valida os dados e verifica a autenticação.
+4. O backend executa consultas parametrizadas no PostgreSQL.
+5. O banco retorna as informações solicitadas.
+6. A interface apresenta o resultado ao usuário.
+
+Nas funcionalidades inteligentes, o backend envia a solicitação e o contexto necessário à API do Google Gemini. A resposta é interpretada e validada antes de ser apresentada.
+
+Nenhuma sugestão da IA é armazenada sem revisão e confirmação do usuário.
+
+## 4. Funcionalidades
+
+O sistema possui cinco áreas funcionais principais:
+
+**Início:** apresenta informações gerais sobre fichas, dias registrados e séries realizadas.
+
+**Treinos:** permite criar, editar, consultar e excluir fichas de treino.
+
+**Registros:** permite cadastrar séries individuais, informando exercício, data, carga e repetições.
+
+**Evolução:** apresenta o histórico de desempenho e a evolução das cargas.
+
+**Assistente:** permite criar e adaptar treinos, sugerir substituições de exercícios e interpretar solicitações relacionadas ao histórico individual.
+
+A aplicação possui também cadastro e autenticação de usuários.
+
+## 5. Modelo relacional
+
+O banco de dados foi implementado em PostgreSQL e hospedado no Neon.
+
+A estrutura possui seis tabelas:
+
+| Tabela | Finalidade |
+|---|---|
+| usuarios | Armazenamento das contas |
+| sessoes | Controle das sessões de autenticação |
+| exercicios | Cadastro dos exercícios |
+| treinos | Armazenamento das fichas |
+| treino_exercicios | Associação entre fichas e exercícios |
+| registros | Histórico de séries, cargas e repetições |
+
+Foram verificadas seis chaves estrangeiras, sendo três compostas.
+
+As chaves estrangeiras compostas garantem a consistência dos relacionamentos entre exercícios, fichas, registros e seus respectivos proprietários.
+
+Também foi implementada a exclusão em cascata nos relacionamentos definidos pelo esquema.
+
+A exclusão de uma ficha não elimina automaticamente o histórico de desempenho dos exercícios.
+
+### 5.1. Diagrama do banco
+
+![Diagrama relacional do Carga.](diagrama-banco.png)
+
+O script de criação do banco está disponível em `sql/schema.sql`.
+
+## 6. Consultas SQL
+
+### 6.1. Consulta JOIN
+
+Foi realizada uma consulta relacionando as tabelas treinos, treino_exercicios e exercicios.
+
+```sql
+SELECT
+    t.nome AS treino,
+    e.nome AS exercicio
+FROM treinos t
+JOIN treino_exercicios te ON te.treino_id = t.id
+JOIN exercicios e ON e.id = te.exercicio_id
+WHERE t.id = 2;
+```
+
+A consulta retornou quatro exercícios associados ao Treino A:
+
+- Crucifixo na máquina.
+- Supino inclinado com halteres.
+- Supino reto com barra.
+- Tríceps testa com barra W.
+
+O resultado demonstra o funcionamento dos relacionamentos entre as tabelas.
+
+### 6.2. Consulta com agregação
+
+Foi realizada uma consulta para identificar a maior carga, o volume total e a quantidade de séries por exercício e data.
+
+```sql
+SELECT
+    e.nome AS exercicio,
+    r.data_treino,
+    MAX(r.carga) AS maior_carga,
+    SUM(r.carga * r.repeticoes) AS volume_total,
+    COUNT(*) AS total_series
+FROM registros r
+JOIN exercicios e ON e.id = r.exercicio_id
+WHERE r.usuario_id = 1
+GROUP BY e.nome, r.data_treino
+ORDER BY r.data_treino, e.nome;
+```
+
+Resultados obtidos para o supino reto com barra:
+
+| Data | Maior carga | Volume total | Séries |
+|---|---:|---:|---:|
+| 25/11/2026 | 35 kg | 1.260 kg | 3 |
+| 02/12/2026 | 40 kg | 480 kg | 1 |
+
+A consulta demonstrou a utilização das funções MAX, SUM e COUNT, além de agrupamento, filtragem e ordenação.
+
+## 7. Indexação e otimização
+
+Foi criado um índice composto para facilitar a recuperação do registro mais recente de determinado exercício.
+
+### 7.1. Consulta analisada
+
+```sql
+EXPLAIN
+SELECT carga, repeticoes, data_treino
+FROM registros
+WHERE usuario_id = 1
+AND exercicio_id = 3
+ORDER BY data_treino DESC, id DESC
+LIMIT 1;
+```
+
+### 7.2. Criação do índice
+
+```sql
+CREATE INDEX IF NOT EXISTS idx_registros_usuario_exercicio_data
+ON registros(usuario_id, exercicio_id, data_treino DESC, id DESC);
+```
+
+O índice foi escolhido por utilizar as colunas de filtragem e ordenação da consulta.
+
+### 7.3. Comparação dos planos de execução
+
+| Operação | Antes | Depois |
 |---|---|---|
-| E1 | GitHub: pastas, README e commits individuais | Divisão real do trabalho e versionamento |
-| E2 | Cadastro na interface, F5 e consulta SQL do registro | Requisição POST /api/treinos ou /api/registros, tabela correspondente e persistência |
-| E3 | Diagrama/tabelas com FK e JOIN com resultado real | Relações e resultado da consulta |
-| E4 | SQL do índice e EXPLAIN antes/depois | Justificativa e plano real |
-| E5 | Entrada e saída real da IA, sem segredo | Valor agregado, contexto, servidor, cálculos e limitações |
-| E6 | Vercel aberto, celular e erro ou loading | Verificação em produção |
+| Seq Scan | Presente | Ausente |
+| Sort | Presente | Ausente |
+| Index Scan | Ausente | Presente |
+| Limit | Presente | Presente |
 
-## 7. Testes e colaboração
-Preencher os resultados efetivos conforme `VALIDACAO.md`. Registrar commits, responsáveis, datas e resultados reais. Não declarar publicação, integração ou nota antes de verificar.
+Antes da criação do índice, o PostgreSQL utilizava uma varredura sequencial seguida de ordenação.
 
-## 8. Defesa (8–10 min)
-0–1 min: problema e objetivo. 1–3:30: fluxo persistente. 3:30–5: IA. 5–6:30: banco e SQL. 6:30–8: GitHub, Vercel e segurança. 8–10: perguntas. Distribuir entre os três integrantes.
+Após a criação, o planejador passou a utilizar o índice composto, eliminando a necessidade de uma operação de ordenação separada.
+
+O resultado demonstra uma mudança favorável na estrutura do plano de execução. Entretanto, não foram realizadas medições de ganho de tempo com EXPLAIN ANALYZE nem testes com grandes volumes de dados.
+
+## 8. Inteligência artificial
+
+A aplicação utiliza a API real do Google Gemini.
+
+A IA interpreta solicitações em linguagem natural e auxilia nas seguintes atividades:
+
+- Criação de fichas de treino.
+- Adaptação de treinos.
+- Sugestão de exercícios alternativos.
+- Interpretação de registros de desempenho.
+- Consulta e comparação do histórico individual.
+
+Durante os testes, foi solicitada a criação de um treino de peito e tríceps com quatro exercícios e três séries de 10 a 12 repetições.
+
+O assistente gerou uma ficha correspondente aos critérios informados, que posteriormente foi revisada e armazenada no banco.
+
+Também foi testada, em produção, a sugestão de substituição do supino reto com barra. A IA apresentou alternativas e explicou suas diferenças.
+
+As comparações numéricas de desempenho são realizadas pelo sistema com base nos registros armazenados, evitando depender da IA para os cálculos.
+
+### 8.1. Limitações
+
+A inteligência artificial pode apresentar respostas imprecisas ou incompatíveis com a estrutura esperada pela aplicação.
+
+Durante os testes, foi identificada uma dificuldade na interpretação de mensagens contendo várias séries com cargas e repetições diferentes.
+
+Como alternativa, o usuário pode registrar as séries manualmente.
+
+A melhoria dessa interpretação foi identificada como uma possibilidade de evolução futura.
+
+A aplicação não substitui a orientação de profissionais de educação física ou saúde.
+
+## 9. Segurança
+
+Foram adotadas medidas para proteger os dados e as credenciais:
+
+- Autenticação de usuários.
+- Armazenamento protegido de senhas por hash.
+- Validação de informações no backend.
+- Consultas SQL parametrizadas.
+- Controle de acesso aos registros individuais.
+- Variáveis de ambiente para credenciais.
+- Exclusão do arquivo .env.local do versionamento Git.
+
+A conexão do banco de dados e a chave da API de inteligência artificial são utilizadas pelo servidor e não devem ser disponibilizadas publicamente.
+
+A aplicação foi desenvolvida para demonstração acadêmica, com orientação de utilização de dados fictícios.
+
+## 10. Testes e validação
+
+Foram executados testes unitários e verificações funcionais durante o desenvolvimento.
+
+| Verificação | Resultado |
+|---|---|
+| Testes unitários | 12 aprovados |
+| Falhas nos testes unitários | 0 |
+| npm audit | 0 vulnerabilidades detectadas |
+| Build de produção | Concluído |
+| Cadastro e autenticação | Funcionando |
+| Criação de fichas | Funcionando |
+| Registro de cargas | Funcionando |
+| Armazenamento no PostgreSQL | Confirmado |
+| Consulta JOIN | Validada |
+| Consulta com agregação | Validada |
+| Índice e EXPLAIN | Validados |
+| Geração de treinos pela IA | Validada |
+| IA em produção | Validada |
+| Responsividade | Verificada em 400 × 642 pixels |
+| Tratamento de erro de login | Validado |
+| Deploy na Vercel | Concluído |
+
+Os testes unitários abrangem autenticação, validação de fichas, séries independentes, validação de números, datas, identificadores, comparações de cargas e interpretação das estruturas retornadas pela IA.
+
+## 11. Evidências obrigatórias
+
+As capturas e suas respectivas explicações técnicas estão organizadas na pasta evidencias do repositório.
+
+### E1 — Projeto e histórico
+
+Comprovação da publicação do código-fonte no GitHub, estrutura de pastas, README e histórico de versionamento individual.
+
+Arquivos: [E1_GitHub](../evidencias/E1_GitHub/)
+
+### E2 — Persistência
+
+Cadastro de uma ficha pela interface, verificação dos dados armazenados no PostgreSQL e recuperação da ficha cadastrada.
+
+O cadastro utiliza uma requisição POST ao backend, responsável pela persistência na tabela treinos e pela associação dos exercícios.
+
+Arquivos: [E2_Persistencia](../evidencias/E2_Persistencia/)
+
+### E3 — Integridade e SQL
+
+Comprovação da existência de seis tabelas, seis chaves estrangeiras, consulta JOIN e consulta com agregação.
+
+Arquivos: [E3_Integridade_SQL](../evidencias/E3_Integridade_SQL/)
+
+### E4 — Índice e plano de execução
+
+Comparação dos planos EXPLAIN antes e depois da criação do índice composto, acompanhada da justificativa técnica.
+
+Arquivos: [E4_Indice_EXPLAIN](../evidencias/E4_Indice_EXPLAIN/)
+
+### E5 — Inteligência artificial real
+
+Comprovação da integração com a API do Google Gemini por meio da solicitação e geração de uma ficha personalizada.
+
+Arquivos: [E5_IA](../evidencias/E5_IA/)
+
+### E6 — Produção e qualidade
+
+Comprovação da publicação na Vercel, recuperação dos dados persistidos, responsividade e tratamento de erros de autenticação.
+
+Arquivos: [E6_Vercel](../evidencias/E6_Vercel/)
+
+## 12. Versionamento e desenvolvimento
+
+O projeto foi desenvolvido individualmente, com auxílio de inteligência artificial na implementação e documentação.
+
+O Git foi utilizado para controle de versão e o GitHub para armazenamento do código-fonte.
+
+O primeiro commit foi registrado com o identificador 767ee25 e a mensagem “feat: implementacao inicial do sistema Carga”.
+
+Por se tratar de desenvolvimento individual, não houve divisão de atividades nem commits de outros integrantes, constituindo uma ressalva em relação ao requisito de colaboração previsto no edital.
+
+## 13. Publicação
+
+A aplicação foi publicada na Vercel mediante integração com o repositório GitHub.
+
+As variáveis de ambiente foram configuradas para permitir a conexão com o banco PostgreSQL hospedado no Neon e com a API do Google Gemini.
+
+A versão publicada foi testada, confirmando o acesso à aplicação, a recuperação dos treinos cadastrados e o funcionamento do assistente inteligente.
+
+**Aplicação:** https://carga-gamma.vercel.app
+
+**Código-fonte:** https://github.com/juanzincomj/carga
+
+## 14. Conclusão
+
+O desenvolvimento do Carga. demonstrou a integração entre frontend, backend, banco de dados relacional e inteligência artificial em uma aplicação com finalidade prática.
+
+O sistema permite organizar fichas de treino, registrar o desempenho e acompanhar a evolução individual, utilizando a inteligência artificial como ferramenta complementar.
+
+O projeto também permitiu aplicar conceitos de desenvolvimento web, modelagem relacional, integridade referencial, consultas SQL, indexação, segurança, testes, versionamento e publicação em ambiente de produção.
+
+Como possibilidade de evolução futura, destaca-se o aprimoramento da interpretação de registros com diferentes cargas e repetições em uma única solicitação.
