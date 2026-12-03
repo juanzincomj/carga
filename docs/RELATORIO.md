@@ -3,7 +3,7 @@
 *Cada quilo conta.*
 
 **Projeto:** Carga. — Gerenciador inteligente de treinos  
-**Autor:** [SEU NOME COMPLETO]  
+**Autor:** Ronald Juan de Oliveira Pereira 
 **Desenvolvimento:** Individual  
 **GitHub:** https://github.com/juanzincomj/carga  
 **Vercel:** https://carga-gamma.vercel.app  
