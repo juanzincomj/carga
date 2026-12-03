@@ -1,0 +1,35 @@
+/* Carga. — Fitness Analytics. Complementa globals.css sem substituir suas regras. */
+.analytics-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.analytics-stat { min-width:0; display:flex; flex-direction:column; gap:13px; padding:18px; border:1px solid #2b4035; border-radius:16px; background:linear-gradient(145deg,#18271e,#111a15); }
+.stat-label { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:.8rem; color:var(--muted); }
+.stat-icon { flex-shrink:0; display:grid; place-items:center; width:34px; height:34px; border-radius:10px; background:#1d392b; border:1px solid #2c503b; color:var(--green); }
+.analytics-stat .stat-value { color:var(--green); font-size:clamp(1.45rem,2.5vw,2.25rem); line-height:1.15; font-weight:800; letter-spacing:-.045em; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.stat-value small,.analytics-highlight strong small { font-size:.45em; font-weight:600; color:var(--muted); letter-spacing:0; white-space:nowrap; }
+.stat-detail { color:var(--muted); font-size:.75rem; line-height:1.45; margin-top:auto; }
+.analytics-feature,.analytics-evolution { gap:18px; }
+.analytics-heading { align-items:flex-start; }
+.analytics-heading h2 { font-size:clamp(1.25rem,2.4vw,1.8rem); margin:5px 0; }
+.analytics-heading .secondary { flex-shrink:0; }
+.analytics-highlight { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.analytics-highlight strong { color:var(--text); font-size:clamp(2.2rem,4.5vw,3.3rem); line-height:1.05; font-weight:800; letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.trend-chip { font-size:.82rem; padding:5px 10px; border:1px solid #325744; border-radius:8px; background:#1b3627; font-weight:700; }
+.analytics-stat.negative .stat-value,.trend-summary .negative,.trend-chip.negative { color:#fca5a5; }
+.analytics-stat.neutral .stat-value,.trend-summary .neutral,.trend-chip.neutral { color:var(--text); }
+.trend-summary .positive,.trend-chip.positive { color:var(--green); }
+.trend-chip.negative { background:#382322; border-color:#69403d; }
+.trend-chip.neutral { background:#202b24; border-color:#37483e; }
+.graph.analytics-graph { padding:12px; background:linear-gradient(180deg,#14241a,#101813); color:#34483a; }
+.analytics-graph svg { max-width:960px; overflow:visible; }
+.analytics-graph svg text { font-size:12px; fill:#b4c8bb; }
+.analytics-graph svg .graph-last { font-weight:750; fill:var(--green); font-size:14px; }
+.analytics-graph .graph-grid { stroke-dasharray:4 5; }
+.trend-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--border); padding-top:16px; gap:14px; }
+.trend-summary>div { min-width:0; display:flex; flex-direction:column; gap:4px; }
+.trend-summary span,.trend-summary small { font-size:.76rem; color:var(--muted); }
+.trend-summary strong { font-size:1.13rem; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.analytics-chart-head { display:grid; gap:5px; }
+.analytics-evolution .scroll { border:1px solid var(--border); border-radius:12px; }
+.analytics-evolution table th,.analytics-evolution table td { padding:13px 14px; }
+.analytics-evolution table th { background:#19251e; }
+@media(max-width:1150px) { .analytics-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .analytics-metrics { gap:8px; } .analytics-stat { padding:12px; gap:9px; } .stat-label { font-size:.72rem; } .stat-icon { width:27px; height:27px; } .stat-icon svg { width:15px; height:15px; } .analytics-heading { flex-wrap:wrap; } .graph.analytics-graph { padding:4px; } .analytics-graph svg text { font-size:19px; } .analytics-graph svg .graph-last { font-size:20px; } .trend-summary { gap:8px; } .trend-summary strong { font-size:.97rem; } .trend-summary span,.trend-summary small { font-size:.7rem; } }
